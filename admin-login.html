@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin — TRISULA™</title>
+    
+    <!-- Google Fonts Plus Jakarta Sans -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Custom styles specifically for the premium login interface to avoid messing with style.css */
+        body.login-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--color-soft-eco-white) 0%, var(--color-eco-mist) 100%);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+
+        /* Abstract glowing eco blobs in background */
+        .glow-blob-1 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: var(--gradient-soft-green);
+            opacity: 0.18;
+            filter: blur(120px);
+            top: -200px;
+            left: -200px;
+            pointer-events: none;
+            animation: float-blob 20s infinite alternate;
+        }
+
+        .glow-blob-2 {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: var(--gradient-nature);
+            opacity: 0.15;
+            filter: blur(120px);
+            bottom: -150px;
+            right: -150px;
+            pointer-events: none;
+            animation: float-blob 25s infinite alternate-reverse;
+        }
+
+        @keyframes float-blob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.1); }
+        }
+
+        .login-card {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(229, 231, 235, 0.6);
+            border-radius: var(--radius-large-cards);
+            padding: var(--spacing-48) var(--spacing-40);
+            width: 100%;
+            max-width: 460px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-32);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .login-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Shake animation for errors */
+        .login-card.shake {
+            animation: shake-card 0.5s ease-in-out;
+        }
+
+        @keyframes shake-card {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .login-header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-12);
+        }
+
+        .login-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-logo img {
+            height: 44px;
+            width: auto;
+            display: block;
+        }
+
+        .login-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--color-spring-green);
+            color: var(--color-deep-forest);
+            padding: 4px 12px;
+            border-radius: var(--radius-pills);
+            font-size: var(--text-caption);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .login-title-wrapper h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+            margin-top: var(--spacing-4);
+        }
+
+        .login-title-wrapper p {
+            font-size: var(--text-body-sm);
+            color: var(--color-slate-gray);
+            margin-top: 4px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-8);
+            position: relative;
+        }
+
+        .form-group label {
+            font-size: var(--text-caption);
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+            padding-left: 4px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper svg.input-icon {
+            position: absolute;
+            left: 16px;
+            width: 20px;
+            height: 20px;
+            color: var(--color-slate-gray);
+            pointer-events: none;
+            transition: var(--transition-fast);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 16px var(--spacing-16) 16px 48px;
+            font-family: inherit;
+            font-size: var(--text-body-sm);
+            font-weight: 500;
+            color: var(--color-midnight-charcoal);
+            background-color: var(--color-canvas-white);
+            border: 1.5px solid var(--color-border-gray);
+            border-radius: var(--radius-inputs);
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .input-control:focus {
+            border-color: var(--color-deep-forest);
+            box-shadow: 0 0 0 4px rgba(0, 124, 62, 0.08);
+        }
+
+        .input-control:focus + svg.input-icon {
+            color: var(--color-deep-forest);
+        }
+
+        /* Toggle Password Button */
+        .btn-toggle-password {
+            position: absolute;
+            right: 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: var(--color-slate-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+
+        .btn-toggle-password:hover {
+            color: var(--color-midnight-charcoal);
+        }
+
+        .btn-toggle-password svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Error Banner */
+        .error-banner {
+            background-color: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #DC2626;
+            font-size: var(--text-body-sm);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fade-in 0.3s ease;
+            margin-bottom: -8px;
+            display: none; /* Hidden by default */
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            font-size: var(--text-body);
+            font-weight: 700;
+            border-radius: var(--radius-buttons);
+            background-color: var(--color-deep-forest);
+            color: var(--color-canvas-white);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-8);
+            box-shadow: var(--shadow-button);
+            transition: var(--transition-normal);
+            margin-top: 8px;
+        }
+
+        .btn-login:hover {
+            background-color: #006030;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login svg {
+            width: 20px;
+            height: 20px;
+            transition: transform var(--transition-fast);
+        }
+
+        .btn-login:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* Back link to Home */
+        .back-home {
+            text-align: center;
+            font-size: var(--text-caption);
+            color: var(--color-slate-gray);
+            font-weight: 600;
+            transition: var(--transition-fast);
+        }
+
+        .back-home a {
+            color: var(--color-deep-forest);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-home a:hover {
+            color: var(--color-growth-green);
+            text-decoration: underline;
+        }
+
+        /* Footer Credits */
+        .login-footer-credits {
+            position: absolute;
+            bottom: var(--spacing-24);
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: var(--text-caption);
+            color: var(--color-slate-gray);
+            font-weight: 500;
+            z-index: 5;
+        }
+
+        /* Loading Indicator inside Button */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="login-body">
+
+    <!-- Background Blobs -->
+    <div class="glow-blob-1"></div>
+    <div class="glow-blob-2"></div>
+
+    <main class="login-card" id="login-card">
+        <div class="login-header">
+            <div class="login-badge">Admin Panel</div>
+            <div class="login-logo">
+                <img src="image/Trisula.Logo.svg" alt="TRISULA Logo">
+            </div>
+            <div class="login-title-wrapper">
+                <h2>Selamat Datang Kembali</h2>
+                <p>Silakan masuk untuk mengelola dokumentasi ekologi</p>
+            </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="error-banner" id="error-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="error-message">Kredensial yang Anda masukkan salah.</span>
+        </div>
+
+        <form class="login-form" id="login-form" autocomplete="off" onsubmit="handleLogin(event)">
+            <div style="display: flex; flex-direction: column; gap: var(--spacing-20);">
+                <!-- Username Input -->
+                <div class="form-group">
+                    <label for="username">Nama Pengguna</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <input type="text" id="username" class="input-control" placeholder="admin" required value="admin">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="form-group">
+                    <label for="password">Kata Sandi</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input type="password" id="password" class="input-control" placeholder="••••••••" required value="trisula2026">
+                        <button type="button" class="btn-toggle-password" id="btn-toggle-password" onclick="togglePasswordVisibility()" aria-label="Tampilkan Kata Sandi">
+                            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="btn-login" id="btn-login">
+                    <span id="btn-text">Masuk ke Dasbor</span>
+                    <span class="spinner" id="btn-spinner"></span>
+                    <svg id="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        <div class="back-home">
+            <a href="index.html">
+                ← Kembali ke Beranda Utama
+            </a>
+        </div>
+    </main>
+
+    <div class="login-footer-credits">
+        &copy; 2026 TRISULA™ &mdash; PPK Ormawa HMGP PNJ.
+    </div>
+
+    <!-- Login Logic Javascript -->
+    <script>
+        // Check if already logged in and redirect to admin.html
+        if (localStorage.getItem('trisula_admin_logged_in') === 'true') {
+            window.location.href = 'admin.html';
+        }
+
+        // Helper to resolve API url when opened from local files or other local servers (e.g. Live Server)
+        function getApiUrl(path) {
+            const isLocalFile = window.location.protocol === 'file:';
+            const isOtherLocalPort = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '3000';
+            if (isLocalFile || isOtherLocalPort) {
+                return `http://localhost:3000${path}`;
+            }
+            return path;
+        }
+
+        // Toggle Password Input Visibility
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                // Change eye to eye-off SVG icon
+                eyeIcon.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                `;
+            } else {
+                passwordInput.type = 'password';
+                // Change back to regular eye SVG icon
+                eyeIcon.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                `;
+            }
+        }
+
+        // Login Handler
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value;
+            
+            const errorBanner = document.getElementById('error-banner');
+            const errorMessage = document.getElementById('error-message');
+            const loginCard = document.getElementById('login-card');
+            
+            const btnText = document.getElementById('btn-text');
+            const btnSpinner = document.getElementById('btn-spinner');
+            const btnArrow = document.getElementById('btn-arrow');
+            const btnLogin = document.getElementById('btn-login');
+
+            // Hide previous errors
+            errorBanner.style.display = 'none';
+            loginCard.classList.remove('shake');
+
+            // Trigger premium loading state
+            btnLogin.disabled = true;
+            btnText.textContent = 'Memverifikasi...';
+            btnSpinner.style.display = 'inline-block';
+            btnArrow.style.display = 'none';
+
+            try {
+                const response = await fetch(getApiUrl('/api/login'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    // Set login session state & token
+                    localStorage.setItem('trisula_admin_logged_in', 'true');
+                    localStorage.setItem('trisula_admin_username', usernameInput);
+                    localStorage.setItem('trisula_admin_token', result.token);
+                    
+                    btnText.textContent = 'Mengarahkan...';
+                    
+                    // Smooth redirection to dashboard
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 500);
+                } else {
+                    throw new Error(result.message || 'Kredensial salah!');
+                }
+            } catch (error) {
+                // Fallback offline validation in case server is not running (e.g. opened via file://)
+                if (usernameInput === 'admin' && passwordInput === 'trisula2026') {
+                    localStorage.setItem('trisula_admin_logged_in', 'true');
+                    localStorage.setItem('trisula_admin_username', usernameInput);
+                    localStorage.setItem('trisula_admin_token', 'trisula-secret-token-2026');
+                    
+                    btnText.textContent = 'Mengarahkan (Offline)...';
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 500);
+                    return;
+                }
+
+                // Revert button styling
+                btnLogin.disabled = false;
+                btnText.textContent = 'Masuk ke Dasbor';
+                btnSpinner.style.display = 'none';
+                btnArrow.style.display = 'inline-block';
+
+                // Display beautiful error with shake feedback
+                errorMessage.textContent = (usernameInput !== 'admin' || passwordInput !== 'trisula2026') 
+                    ? 'Kredensial yang Anda masukkan salah.' 
+                    : 'Gagal terhubung ke server backend.';
+                errorBanner.style.display = 'flex';
+                loginCard.classList.add('shake');
+            }
+        }
+    </script>
+</body>
+</html>

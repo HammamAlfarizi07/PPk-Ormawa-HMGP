@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin TRISULA™ — Dasbor Utama</title>
+    
+    <!-- Link to style.css for sharing tokens -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Dashboard Specific Custom Styling */
+        body.admin-body {
+            background-color: var(--color-eco-mist);
+            min-height: 100vh;
+            display: flex;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Sidebar Container */
+        .admin-sidebar {
+            width: 280px;
+            background-color: var(--color-canvas-white);
+            border-right: 1px solid var(--color-border-gray);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: var(--spacing-32) var(--spacing-24);
+            height: 100vh;
+            flex-shrink: 0;
+            z-index: 100;
+            transition: var(--transition-normal);
+        }
+
+        .sidebar-top {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-40);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-brand img {
+            height: 32px;
+            width: auto;
+            display: block;
+        }
+
+        /* RESET CLASH: Override style.css global 'nav' properties for the sidebar menu */
+        body.admin-body nav.sidebar-menu {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: var(--spacing-8) !important;
+            height: auto !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            align-items: stretch !important;
+            justify-content: flex-start !important;
+            background: none !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-12);
+            padding: 14px 18px;
+            border-radius: var(--radius-inputs);
+            font-size: var(--text-body-sm);
+            font-weight: 600;
+            color: var(--color-slate-gray);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        /* Ensure sidebar icons are perfectly sized and centered without distortion */
+        .menu-item svg {
+            width: 20px !important;
+            height: 20px !important;
+            display: block !important;
+            flex-shrink: 0 !important;
+            color: var(--color-slate-gray);
+            transition: var(--transition-fast);
+        }
+
+        .menu-item:hover {
+            background-color: var(--color-eco-mist);
+            color: var(--color-midnight-charcoal);
+        }
+
+        .menu-item:hover svg {
+            color: var(--color-deep-forest) !important;
+        }
+
+        .menu-item.active {
+            background-color: var(--color-spring-green);
+            color: var(--color-deep-forest);
+        }
+
+        .menu-item.active svg {
+            color: var(--color-deep-forest) !important;
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-12);
+            padding: 14px 18px;
+            border-radius: var(--radius-inputs);
+            font-size: var(--text-body-sm);
+            font-weight: 600;
+            color: #DC2626;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .btn-logout svg {
+            width: 20px !important;
+            height: 20px !important;
+            display: block !important;
+            flex-shrink: 0 !important;
+        }
+
+        .btn-logout:hover {
+            background-color: #FEF2F2;
+        }
+
+        /* RESET CLASH: Insulate clashing-proof main flex-container properties */
+        body.admin-body main.admin-main {
+            display: flex !important;
+            flex-direction: column !important;
+            flex-grow: 1 !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+            background-color: var(--color-eco-mist) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: auto !important;
+            max-width: none !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        /* RESET CLASH: Override style.css global fixed 'header' properties for the admin top-header */
+        body.admin-body header.admin-header {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            width: 100% !important;
+            height: 80px !important;
+            background-color: var(--color-canvas-white) !important;
+            border-bottom: 1px solid var(--color-border-gray) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            z-index: 90 !important;
+            transform: none !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0 var(--spacing-40) !important;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-24);
+        }
+
+        .btn-view-site {
+            background-color: var(--color-canvas-white);
+            border: 1.5px solid var(--color-border-gray);
+            padding: 10px 18px;
+            border-radius: var(--radius-buttons);
+            font-size: var(--text-caption);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-8);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-view-site:hover {
+            border-color: var(--color-deep-forest);
+            color: var(--color-deep-forest);
+            background-color: var(--color-soft-eco-white);
+        }
+
+        .btn-view-site svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-12);
+        }
+
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: var(--color-eco-mist);
+            color: var(--color-deep-forest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border: 2px solid var(--color-spring-green);
+            position: relative;
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--color-success-green);
+            border: 2px solid var(--color-canvas-white);
+            border-radius: 50%;
+            bottom: 0;
+            right: 0;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name {
+            font-size: var(--text-body-sm);
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+            line-height: 1.2;
+        }
+
+        .profile-role {
+            font-size: var(--text-caption);
+            color: var(--color-slate-gray);
+            font-weight: 500;
+        }
+
+        /* Workspace Scrollable Body */
+        .admin-workspace {
+            padding: var(--spacing-40);
+            overflow-y: auto;
+            flex-grow: 1;
+            height: calc(100vh - 80px);
+        }
+
+        /* Tab Content Panel */
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: var(--spacing-32);
+            animation: panel-fade var(--transition-normal) ease;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        @keyframes panel-fade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Statistics Cards */
+        .grid-stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--spacing-24);
+        }
+
+        .dashboard-stat-card {
+            background-color: var(--color-canvas-white);
+            border: 1px solid var(--color-border-gray);
+            border-radius: var(--radius-cards);
+            padding: var(--spacing-24);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-20);
+            transition: var(--transition-normal);
+        }
+
+        .dashboard-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-spring-green);
+        }
+
+        .stat-card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background-color: var(--color-eco-mist);
+            color: var(--color-deep-forest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .dashboard-stat-card:hover .stat-card-icon {
+            background-color: var(--color-spring-green);
+        }
+
+        .stat-card-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stat-card-data {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-card-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--color-midnight-charcoal);
+            line-height: 1.1;
+        }
+
+        .stat-card-title {
+            font-size: var(--text-caption);
+            color: var(--color-slate-gray);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Cards Layout */
+        .admin-card {
+            background-color: var(--color-canvas-white);
+            border: 1px solid var(--color-border-gray);
+            border-radius: var(--radius-cards);
+            padding: var(--spacing-32);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-24);
+        }
+
+        .card-header-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1.5px solid var(--color-eco-mist);
+            padding-bottom: var(--spacing-20);
+        }
+
+        .card-title h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+        }
+
+        .card-title p {
+            font-size: var(--text-body-sm);
+            color: var(--color-slate-gray);
+            margin-top: 2px;
+        }
+
+        /* Controls bar */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--spacing-24);
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .search-wrapper svg {
+            position: absolute;
+            left: 16px;
+            width: 18px;
+            height: 18px;
+            color: var(--color-slate-gray);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            font-family: inherit;
+            font-size: var(--text-body-sm);
+            font-weight: 500;
+            background-color: var(--color-eco-mist);
+            border: 1.5px solid transparent;
+            border-radius: var(--radius-inputs);
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .search-input:focus {
+            background-color: var(--color-canvas-white);
+            border-color: var(--color-deep-forest);
+            box-shadow: 0 0 0 4px rgba(0, 124, 62, 0.08);
+        }
+
+        .filters-group {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-8);
+        }
+
+        .filter-pill {
+            background-color: var(--color-eco-mist);
+            color: var(--color-slate-gray);
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-pills);
+            font-size: var(--text-caption);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .filter-pill:hover {
+            background-color: var(--color-border-gray);
+            color: var(--color-midnight-charcoal);
+        }
+
+        .filter-pill.active {
+            background-color: var(--color-spring-green);
+            color: var(--color-deep-forest);
+        }
+
+        /* Tables & Lists */
+        .admin-table-container {
+            overflow-x: auto;
+            border: 1px solid var(--color-border-gray);
+            border-radius: 16px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: var(--text-body-sm);
+        }
+
+        .admin-table th {
+            background-color: var(--color-soft-eco-white);
+            color: var(--color-midnight-charcoal);
+            font-weight: 700;
+            padding: 16px var(--spacing-20);
+            border-bottom: 1px solid var(--color-border-gray);
+        }
+
+        .admin-table td {
+            padding: 16px var(--spacing-20);
+            border-bottom: 1px solid var(--color-border-gray);
+            color: var(--color-slate-gray);
+            vertical-align: middle;
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-img-preview {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            object-fit: cover;
+            background-color: var(--color-eco-mist);
+            border: 1.5px solid var(--color-border-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-deep-forest);
+            flex-shrink: 0;
+        }
+
+        .table-img-preview svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .badge-cat {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: var(--radius-pills);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .cat-aktivitas { background-color: rgba(18, 168, 236, 0.1); color: var(--color-river-blue); }
+        .cat-workshop { background-color: rgba(139, 198, 31, 0.1); color: #76a917; }
+        .cat-edukasi { background-color: rgba(0, 124, 62, 0.1); color: var(--color-deep-forest); }
+        .cat-produk { background-color: rgba(190, 234, 54, 0.2); color: #7f9f10; }
+        .cat-kolaborasi { background-color: rgba(77, 198, 255, 0.15); color: #0099e6; }
+
+        .action-btns {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-8);
+        }
+
+        .btn-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--color-border-gray);
+            background-color: var(--color-canvas-white);
+            cursor: pointer;
+            color: var(--color-slate-gray);
+            transition: var(--transition-fast);
+        }
+
+        .btn-action:hover {
+            color: var(--color-midnight-charcoal);
+            background-color: var(--color-eco-mist);
+        }
+
+        .btn-action.edit:hover {
+            border-color: var(--color-river-blue);
+            color: var(--color-river-blue);
+            background-color: rgba(18, 168, 236, 0.05);
+        }
+
+        .btn-action.delete:hover {
+            border-color: #DC2626;
+            color: #DC2626;
+            background-color: #FEF2F2;
+        }
+
+        .btn-action svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(17, 24, 39, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-24);
+        }
+
+        .modal-card {
+            background-color: var(--color-canvas-white);
+            border-radius: var(--radius-cards);
+            border: 1px solid var(--color-border-gray);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 580px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modal-zoom 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes modal-zoom {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: var(--spacing-24) var(--spacing-32);
+            border-bottom: 1.5px solid var(--color-eco-mist);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--color-slate-gray);
+            padding: 4px;
+            transition: var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            color: var(--color-midnight-charcoal);
+        }
+
+        .modal-close svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .modal-body {
+            padding: var(--spacing-32);
+            overflow-y: auto;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-20);
+        }
+
+        .modal-footer {
+            padding: var(--spacing-20) var(--spacing-32);
+            border-top: 1.5px solid var(--color-eco-mist);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: var(--spacing-12);
+            background-color: var(--color-soft-eco-white);
+        }
+
+        /* Form Controls in Modal */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-20);
+        }
+
+        .form-control-block {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-8);
+        }
+
+        .form-control-block label {
+            font-size: var(--text-caption);
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px var(--spacing-16);
+            font-family: inherit;
+            font-size: var(--text-body-sm);
+            font-weight: 500;
+            border: 1.5px solid var(--color-border-gray);
+            border-radius: var(--radius-inputs);
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .form-input:focus {
+            border-color: var(--color-deep-forest);
+            box-shadow: 0 0 0 4px rgba(0, 124, 62, 0.08);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px var(--spacing-16);
+            font-family: inherit;
+            font-size: var(--text-body-sm);
+            font-weight: 600;
+            border: 1.5px solid var(--color-border-gray);
+            border-radius: var(--radius-inputs);
+            outline: none;
+            background-color: var(--color-canvas-white);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .form-select:focus {
+            border-color: var(--color-deep-forest);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px var(--spacing-16);
+            font-family: inherit;
+            font-size: var(--text-body-sm);
+            font-weight: 500;
+            border: 1.5px solid var(--color-border-gray);
+            border-radius: var(--radius-inputs);
+            outline: none;
+            min-height: 100px;
+            resize: vertical;
+            transition: var(--transition-fast);
+        }
+
+        .form-textarea:focus {
+            border-color: var(--color-deep-forest);
+            box-shadow: 0 0 0 4px rgba(0, 124, 62, 0.08);
+        }
+
+        /* Image Upload Drag and Drop */
+        .image-upload-zone {
+            border: 2px dashed var(--color-border-gray);
+            border-radius: var(--radius-inputs);
+            padding: var(--spacing-24);
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-8);
+            background-color: var(--color-soft-eco-white);
+            transition: var(--transition-fast);
+            position: relative;
+        }
+
+        .image-upload-zone:hover {
+            border-color: var(--color-deep-forest);
+            background-color: rgba(0, 124, 62, 0.02);
+        }
+
+        .image-upload-zone svg {
+            width: 32px;
+            height: 32px;
+            color: var(--color-slate-gray);
+        }
+
+        .image-upload-zone span {
+            font-size: var(--text-caption);
+            font-weight: 600;
+            color: var(--color-slate-gray);
+        }
+
+        .image-upload-zone input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-preview-container {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-8);
+        }
+
+        .upload-preview-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1.5px solid var(--color-border-gray);
+        }
+
+        .btn-remove-img {
+            font-size: 11px;
+            color: #DC2626;
+            font-weight: 700;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .btn-remove-img:hover {
+            text-decoration: underline;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: var(--spacing-32);
+            right: var(--spacing-32);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-12);
+        }
+
+        .toast-notification {
+            background-color: var(--color-midnight-charcoal);
+            color: var(--color-canvas-white);
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: var(--text-body-sm);
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-12);
+            animation: toast-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .toast-notification.success {
+            border-left: 4px solid var(--color-growth-green);
+        }
+
+        .toast-notification.error {
+            border-left: 4px solid #DC2626;
+        }
+
+        .toast-notification svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .toast-notification.success svg { color: var(--color-growth-green); }
+        .toast-notification.error svg { color: #DC2626; }
+
+        @keyframes toast-slide-in {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-notification.fade-out {
+            animation: toast-slide-out 0.3s ease forwards;
+        }
+
+        @keyframes toast-slide-out {
+            to { transform: translateY(50px); opacity: 0; }
+        }
+
+        /* Custom styles for grid edit sections (Stats, Roadmap, Team) */
+        .card-grid-editor {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-24);
+        }
+
+        .editor-box {
+            background-color: var(--color-eco-mist);
+            border: 1.5px solid var(--color-border-gray);
+            border-radius: var(--radius-cards);
+            padding: var(--spacing-24);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-16);
+            position: relative;
+        }
+
+        .editor-box-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .editor-box-header h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-midnight-charcoal);
+        }
+
+        .btn-delete-editor {
+            background: none;
+            border: none;
+            color: #DC2626;
+            cursor: pointer;
+            padding: 4px;
+            font-size: var(--text-caption);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-delete-editor svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .editor-box-header .badge-step {
+            background-color: var(--color-deep-forest);
+            color: var(--color-canvas-white);
+            padding: 4px 10px;
+            border-radius: var(--radius-pills);
+            font-size: var(--text-caption);
+            font-weight: 700;
+        }
+
+        /* Roadmap Task List Editor */
+        .roadmap-task-edit-row {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-8);
+            margin-bottom: var(--spacing-8);
+        }
+
+        .btn-add-task-row {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            color: var(--color-deep-forest);
+            font-size: var(--text-caption);
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .btn-add-task-row:hover {
+            color: var(--color-growth-green);
+            text-decoration: underline;
+        }
+
+        /* Activity logs */
+        .activity-logs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--color-border-gray);
+            border-radius: var(--radius-inputs);
+            padding: 16px;
+            background-color: var(--color-soft-eco-white);
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: var(--text-caption);
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(229, 231, 235, 0.6);
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .log-text {
+            color: var(--color-midnight-charcoal);
+            font-weight: 500;
+        }
+
+        .log-time {
+            color: var(--color-slate-gray);
+            font-weight: 400;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="admin-body">
+
+    <!-- 1. SIDEBAR NAVIGATION -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-top">
+            <div class="sidebar-brand">
+                <img src="image/Trisula.Logo.svg" alt="TRISULA Logo">
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="menu-item active" onclick="switchTab('dashboard', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"></rect>
+                        <rect x="14" y="3" width="7" height="5"></rect>
+                        <rect x="14" y="12" width="7" height="9"></rect>
+                        <rect x="3" y="16" width="7" height="5"></rect>
+                    </svg>
+                    <span>Dashboard / Ringkasan</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('gallery', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Galeri Dokumentasi</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('stats', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Statistik Dampak</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('roadmap', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>Perjalanan Roadmap</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('team', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Tim Pelaksana</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('news', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>Berita &amp; Liputan</span>
+                </div>
+            </nav>
+        </div>
+
+        <button class="btn-logout" onclick="handleLogout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Keluar Akun</span>
+        </button>
+    </aside>
+
+    <!-- 2. MAIN WORKSPACE CONTAINER -->
+    <main class="admin-main">
+        
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-title">
+                <h1 id="workspace-header-title">Dasbor Utama</h1>
+            </div>
+            
+            <div class="header-actions">
+                <a href="index.html" target="_blank" class="btn-view-site">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    Lihat Beranda Publik
+                </a>
+                
+                <div class="admin-profile">
+                    <div class="profile-avatar">TR</div>
+                    <div class="profile-info">
+                        <span class="profile-name">Pengurus HMGP</span>
+                        <span class="profile-role">Admin Utama</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Panels Area -->
+        <div class="admin-workspace">
+            
+            <!-- ========================================== -->
+            <!-- TAB PANEL: DASHBOARD -->
+            <!-- ========================================== -->
+            <section class="tab-panel active" id="panel-dashboard">
+                <div class="grid-stats-row">
+                    <div class="dashboard-stat-card">
+                        <div class="stat-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        </div>
+                        <div class="stat-card-data">
+                            <span class="stat-card-number" id="dash-gallery-count">0</span>
+                            <span class="stat-card-title">Kegiatan Dokumentasi</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-card">
+                        <div class="stat-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        </div>
+                        <div class="stat-card-data">
+                            <span class="stat-card-number" id="dash-stats-count">0</span>
+                            <span class="stat-card-title">Metrik Statistik</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-card">
+                        <div class="stat-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <div class="stat-card-data">
+                            <span class="stat-card-number" id="dash-roadmap-count">0</span>
+                            <span class="stat-card-title">Fase Milestones</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-card">
+                        <div class="stat-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div class="stat-card-data">
+                            <span class="stat-card-number" id="dash-team-count">0</span>
+                            <span class="stat-card-title">Anggota Tim</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-card">
+                        <div class="stat-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </div>
+                        <div class="stat-card-data">
+                            <span class="stat-card-number" id="dash-news-count">0</span>
+                            <span class="stat-card-title">Artikel Berita</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="card-header-flex" style="border:none; padding-bottom:0;">
+                        <div class="card-title">
+                            <h3>Selamat Datang di Portal Admin TRISULA™</h3>
+                            <p>Gunakan panel di sebelah kiri untuk mengelola materi dokumentasi publik. Perubahan yang Anda simpan akan secara instan memperbarui landing page utama secara otomatis.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="card-header-flex">
+                        <div class="card-title">
+                            <h3>Catatan Riwayat Aktivitas Panel</h3>
+                            <p>Log aksi pembaruan yang dilakukan pada sesi ini</p>
+                        </div>
+                    </div>
+                    <div class="activity-logs" id="activity-logs">
+                        <!-- Instantly populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB PANEL: GALLERY CRUD -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="panel-gallery">
+                <div class="admin-card">
+                    <div class="card-header-flex">
+                        <div class="card-title">
+                            <h3>Daftar Dokumentasi Kegiatan</h3>
+                            <p>Kelola album foto, kategori, dan deskripsi kegiatan lapangan</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="openAddGalleryModal()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Tambah Kegiatan Baru
+                        </button>
+                    </div>
+
+                    <!-- Search & Filter Controls -->
+                    <div class="controls-bar">
+                        <div class="search-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" class="search-input" id="gallery-search" placeholder="Cari kegiatan..." oninput="renderGalleryTable()">
+                        </div>
+                        <div class="filters-group" id="gallery-filters">
+                            <button class="filter-pill active" onclick="filterGallery('Semua', this)">Semua</button>
+                            <button class="filter-pill" onclick="filterGallery('Aktivitas', this)">Aktivitas</button>
+                            <button class="filter-pill" onclick="filterGallery('Workshop', this)">Workshop</button>
+                            <button class="filter-pill" onclick="filterGallery('Edukasi', this)">Edukasi</button>
+                            <button class="filter-pill" onclick="filterGallery('Produk', this)">Produk</button>
+                            <button class="filter-pill" onclick="filterGallery('Kolaborasi', this)">Kolaborasi</button>
+                        </div>
+                    </div>
+
+                    <!-- Table Data -->
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Pratinjau</th>
+                                    <th>Judul Dokumentasi</th>
+                                    <th>Kategori</th>
+                                    <th>Tanggal</th>
+                                    <th>Deskripsi Singkat</th>
+                                    <th style="width: 100px; text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gallery-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB PANEL: STATS IMPACT -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="panel-stats">
+                <div class="admin-card">
+                    <div class="card-header-flex">
+                        <div class="card-title">
+                            <h3>Pengaturan Statistik &amp; Capaian Dampak</h3>
+                            <p>Sesuaikan angka pencapaian dan label sasaran yang ditampilkan di bagian Aksi & Dampak landing page</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveStatsEditor()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Simpan Perubahan Statistik
+                        </button>
+                    </div>
+
+                    <div class="card-grid-editor" id="stats-editor-grid">
+                        <!-- 4 Stat cards generated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB PANEL: ROADMAP -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="panel-roadmap">
+                <div class="admin-card">
+                    <div class="card-header-flex">
+                        <div class="card-title">
+                            <h3>Pengelolaan Peta Jalan Program (2026-2028)</h3>
+                            <p>Perbarui judul fase, deskripsi narasi, dan daftar checklist pekerjaan utama untuk tiap tahun target</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveRoadmapEditor()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Simpan Perubahan Roadmap
+                        </button>
+                    </div>
+
+                    <div class="card-grid-editor" id="roadmap-editor-grid" style="grid-template-columns: 1fr;">
+                        <!-- 3 Roadmap phase editors generated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB PANEL: TEAM MEMBERS -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="panel-team">
+                <div class="admin-card">
+                    <div class="card-header-flex">
+                        <div class="card-title">
+                            <h3>Daftar Tim Pelaksana TRISULA</h3>
+                            <p>Kelola tim mahasiswa penggerak, peran, dan tautan sosial mereka di landing page</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="openAddTeamModal()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Tambah Penggerak Baru
+                        </button>
+                    </div>
+
+                    <!-- Table Data -->
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Avatar</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>Peran / Penanggung Jawab</th>
+                                    <th>Sosial Media</th>
+                                    <th>Tautan</th>
+                                    <th style="width: 100px; text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="team-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB PANEL: NEWS CRUD -->
+            <!-- ========================================== -->
+            <section class="tab-panel" id="panel-news">
+                <div class="admin-card">
+                    <div class="card-header-flex">
+                        <div class="card-title">
+                            <h3>Manajemen Berita &amp; Liputan Kegiatan</h3>
+                            <p>Tulis jurnal dan publikasikan dokumentasi berita mingguan selama program 3 bulan</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="openAddNewsModal()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Tulis Berita Baru
+                        </button>
+                    </div>
+
+                    <!-- Search Control -->
+                    <div class="controls-bar">
+                        <div class="search-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" class="search-input" id="news-search" placeholder="Cari berita..." oninput="renderNewsTable()">
+                        </div>
+                    </div>
+
+                    <!-- Table Data -->
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Sampul</th>
+                                    <th>Judul Berita</th>
+                                    <th>Kategori / Label</th>
+                                    <th>Tanggal Rilis</th>
+                                    <th>Ringkasan Liputan</th>
+                                    <th style="width: 100px; text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="news-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==========================================================================
+         MODALS AREA
+         ========================================================================== -->
+    
+    <!-- 1. MODAL: CRUD GALLERY -->
+    <div class="modal-overlay" id="modal-gallery">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4 id="gallery-modal-title">Tambah Kegiatan Dokumentasi</h4>
+                <button class="modal-close" onclick="closeModal('modal-gallery')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <form id="gallery-form" onsubmit="handleGallerySubmit(event)">
+                <input type="hidden" id="gallery-edit-id">
+                
+                <div class="modal-body">
+                    <!-- Title -->
+                    <div class="form-control-block">
+                        <label for="gallery-title">Judul Dokumentasi *</label>
+                        <input type="text" id="gallery-title" class="form-input" placeholder="Contoh: Pembuatan Batako Ecobrick" required>
+                    </div>
+                    
+                    <!-- Row: Category & Date -->
+                    <div class="form-row">
+                        <div class="form-control-block">
+                            <label for="gallery-category">Kategori *</label>
+                            <select id="gallery-category" class="form-select" required>
+                                <option value="Aktivitas">Aktivitas</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Edukasi">Edukasi</option>
+                                <option value="Produk">Produk</option>
+                                <option value="Kolaborasi">Kolaborasi</option>
+                            </select>
+                        </div>
+                        <div class="form-control-block">
+                            <label for="gallery-date">Tanggal Kegiatan</label>
+                            <input type="date" id="gallery-date" class="form-input">
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="form-control-block">
+                        <label for="gallery-desc">Deskripsi Singkat</label>
+                        <textarea id="gallery-desc" class="form-textarea" placeholder="Tuliskan 1-2 kalimat deskripsi pendukung untuk lencana saat di-hover..."></textarea>
+                    </div>
+
+                    <!-- Image Upload Grid (Up to 3 photos) -->
+                    <div class="form-control-block">
+                        <label>Foto-Foto Dokumentasi Kegiatan (Maksimal 3 Foto - Opsional)</label>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-16); margin-top: var(--spacing-8);">
+                            <!-- Slot 1 -->
+                            <div style="display: flex; flex-direction: column; gap: var(--spacing-8);">
+                                <span style="font-size: 11px; font-weight: 700; color: var(--color-slate-gray);">Foto 1 (Sampul Utama)</span>
+                                <div class="image-upload-zone" id="gallery-upload-zone-1" style="padding: var(--spacing-16); height: 110px;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    <span style="font-size: 10px; text-align: center; line-height: 1.2;">Pilih Foto 1</span>
+                                    <input type="file" id="gallery-image-file-1" accept="image/*" onchange="processGallerySlotImage(this, 0)" style="font-size: 10px;">
+                                </div>
+                                <div class="upload-preview-container" id="gallery-preview-container-1" style="display: none; flex-direction: column; gap: 4px; padding: 0; background: none; border: none; height: auto;">
+                                    <img class="upload-preview-img" id="gallery-preview-img-1" src="" alt="Foto 1" style="height: 70px; width: 100%; object-fit: cover; border-radius: var(--radius-inputs);">
+                                    <button type="button" class="btn-remove-img" onclick="removeGallerySlotImage(0)" style="padding: 4px; font-size: 10px; margin: 0; width: 100%;">Hapus</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Slot 2 -->
+                            <div style="display: flex; flex-direction: column; gap: var(--spacing-8);">
+                                <span style="font-size: 11px; font-weight: 700; color: var(--color-slate-gray);">Foto 2</span>
+                                <div class="image-upload-zone" id="gallery-upload-zone-2" style="padding: var(--spacing-16); height: 110px;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    <span style="font-size: 10px; text-align: center; line-height: 1.2;">Pilih Foto 2</span>
+                                    <input type="file" id="gallery-image-file-2" accept="image/*" onchange="processGallerySlotImage(this, 1)" style="font-size: 10px;">
+                                </div>
+                                <div class="upload-preview-container" id="gallery-preview-container-2" style="display: none; flex-direction: column; gap: 4px; padding: 0; background: none; border: none; height: auto;">
+                                    <img class="upload-preview-img" id="gallery-preview-img-2" src="" alt="Foto 2" style="height: 70px; width: 100%; object-fit: cover; border-radius: var(--radius-inputs);">
+                                    <button type="button" class="btn-remove-img" onclick="removeGallerySlotImage(1)" style="padding: 4px; font-size: 10px; margin: 0; width: 100%;">Hapus</button>
+                                </div>
+                            </div>
+
+                            <!-- Slot 3 -->
+                            <div style="display: flex; flex-direction: column; gap: var(--spacing-8);">
+                                <span style="font-size: 11px; font-weight: 700; color: var(--color-slate-gray);">Foto 3</span>
+                                <div class="image-upload-zone" id="gallery-upload-zone-3" style="padding: var(--spacing-16); height: 110px;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    <span style="font-size: 10px; text-align: center; line-height: 1.2;">Pilih Foto 3</span>
+                                    <input type="file" id="gallery-image-file-3" accept="image/*" onchange="processGallerySlotImage(this, 2)" style="font-size: 10px;">
+                                </div>
+                                <div class="upload-preview-container" id="gallery-preview-container-3" style="display: none; flex-direction: column; gap: 4px; padding: 0; background: none; border: none; height: auto;">
+                                    <img class="upload-preview-img" id="gallery-preview-img-3" src="" alt="Foto 3" style="height: 70px; width: 100%; object-fit: cover; border-radius: var(--radius-inputs);">
+                                    <button type="button" class="btn-remove-img" onclick="removeGallerySlotImage(2)" style="padding: 4px; font-size: 10px; margin: 0; width: 100%;">Hapus</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" style="padding:10px 20px;" onclick="closeModal('modal-gallery')">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="padding:10px 24px;" id="btn-submit-gallery">Simpan Kegiatan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MODAL: CRUD TEAM -->
+    <div class="modal-overlay" id="modal-team">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4 id="team-modal-title">Tambah Penggerak Tim</h4>
+                <button class="modal-close" onclick="closeModal('modal-team')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <form id="team-form" onsubmit="handleTeamSubmit(event)">
+                <input type="hidden" id="team-edit-id">
+                
+                <div class="modal-body">
+                    <!-- Name -->
+                    <div class="form-control-block">
+                        <label for="team-name">Nama Lengkap *</label>
+                        <input type="text" id="team-name" class="form-input" placeholder="Contoh: Fikri Ardiansyah" required>
+                    </div>
+                    
+                    <!-- Role -->
+                    <div class="form-control-block">
+                        <label for="team-role">Peran / Penanggung Jawab *</label>
+                        <input type="text" id="team-role" class="form-input" placeholder="Contoh: PJ Residu &amp; Batako" required>
+                    </div>
+                    
+                    <!-- Row: Social Media Type & URL -->
+                    <div class="form-row">
+                        <div class="form-control-block">
+                            <label for="team-social-type">Tipe Media Sosial</label>
+                            <select id="team-social-type" class="form-select">
+                                <option value="LinkedIn">LinkedIn</option>
+                                <option value="Instagram">Instagram</option>
+                            </select>
+                        </div>
+                        <div class="form-control-block">
+                            <label for="team-social-url">Tautan Profil</label>
+                            <input type="text" id="team-social-url" class="form-input" placeholder="Contoh: https://linkedin.com/in/username">
+                        </div>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-control-block">
+                        <label>Foto Anggota (Opsional)</label>
+                        
+                        <!-- Upload drag & drop -->
+                        <div class="image-upload-zone" id="team-upload-zone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <span>Klik atau Seret Foto ke Sini (Maks 1MB)</span>
+                            <input type="file" id="team-image-file" accept="image/*" onchange="processTeamImage(this)">
+                        </div>
+
+                        <!-- Upload preview (hidden by default) -->
+                        <div class="upload-preview-container" id="team-preview-container">
+                            <img class="upload-preview-img" id="team-preview-img" src="" alt="Pratinjau">
+                            <button type="button" class="btn-remove-img" onclick="removeTeamImage()">Hapus Gambar &amp; Gunakan Avatar SVG Default</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" style="padding:10px 20px;" onclick="closeModal('modal-team')">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="padding:10px 24px;" id="btn-submit-team">Simpan Anggota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. MODAL: CRUD NEWS -->
+    <div class="modal-overlay" id="modal-news">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4 id="news-modal-title-admin">Tulis Berita Baru</h4>
+                <button class="modal-close" onclick="closeModal('modal-news')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <form id="news-form" onsubmit="handleNewsSubmit(event)">
+                <input type="hidden" id="news-edit-id">
+                
+                <div class="modal-body">
+                    <!-- Title -->
+                    <div class="form-control-block">
+                        <label for="news-title">Judul Berita *</label>
+                        <input type="text" id="news-title" class="form-input" placeholder="Contoh: Pemasangan Tiang Pertama Saung Literasi" required>
+                    </div>
+                    
+                    <!-- Row: Category & Date -->
+                    <div class="form-row">
+                        <div class="form-control-block">
+                            <label for="news-category">Kategori / Penanda Waktu *</label>
+                            <select id="news-category" class="form-select" required>
+                                <option value="Minggu 1">Minggu 1</option>
+                                <option value="Minggu 2">Minggu 2</option>
+                                <option value="Minggu 3">Minggu 3</option>
+                                <option value="Minggu 4">Minggu 4</option>
+                            </select>
+                        </div>
+                        <div class="form-control-block">
+                            <label for="news-date">Tanggal Rilis *</label>
+                            <input type="date" id="news-date" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Summary -->
+                    <div class="form-control-block">
+                        <label for="news-summary">Ringkasan Liputan (Maks 150 Karakter) *</label>
+                        <input type="text" id="news-summary" class="form-input" placeholder="Ringkasan pendek yang tampil di kartu berita..." required maxlength="150">
+                    </div>
+
+                    <!-- Content -->
+                    <div class="form-control-block">
+                        <label for="news-content">Konten Berita Lengkap *</label>
+                        <textarea id="news-content" class="form-textarea" placeholder="Tuliskan berita lengkap dan jalannya acara di sini..." required style="min-height: 150px;"></textarea>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-control-block">
+                        <label>Foto Sampul Berita (Maks 1MB)</label>
+                        
+                        <div class="image-upload-zone" id="news-upload-zone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <span>Klik atau Seret Foto ke Sini (Maks 1MB)</span>
+                            <input type="file" id="news-image-file" accept="image/*" onchange="processNewsImage(this)">
+                        </div>
+
+                        <div class="upload-preview-container" id="news-preview-container">
+                            <img class="upload-preview-img" id="news-preview-img" src="" alt="Pratinjau">
+                            <button type="button" class="btn-remove-img" onclick="removeNewsImage()">Hapus Gambar &amp; Gunakan Pola Eco Default</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" style="padding:10px 20px;" onclick="closeModal('modal-news')">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="padding:10px 24px;" id="btn-submit-news">Terbitkan Berita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ==========================================================================
+         DASHBOARD LOGIC JAVASCRIPT
+         ========================================================================== -->
+    <script>
+        // --- 0. AUTHENTICATION SHIELD ---
+        if (localStorage.getItem('trisula_admin_logged_in') !== 'true') {
+            window.location.href = 'admin-login.html';
+        }
+
+        // --- 1. GLOBAL DATABASE SYSTEM (localStorage Loader/Initializer) ---
+        
+        // Fallback Gallery Data for static viewing & initializations (Pre-populated with 3 ecological slides each)
+        const defaultGallery = [
+            { 
+                id: 1, 
+                title: 'Sosialisasi Pemilahan Sampah', 
+                category: 'Aktivitas', 
+                date: '2026-03-12', 
+                description: 'Pelatihan memilah residu rumah tangga tingkat RT untuk 20 keluarga binaan Desa Cibadak.', 
+                image: null, 
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>`, 
+                background: 'var(--gradient-soft-green)',
+                images: [
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>` },
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>` },
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` }
+                ]
+            },
+            { 
+                id: 2, 
+                title: 'Pembuatan Batako Ecobrick', 
+                category: 'Workshop', 
+                date: '2026-04-05', 
+                description: 'Cacahan plastik residu dipadatkan secara manual ke dalam botol bekas menjadi batako struktural yang sangat kokoh untuk gazebo.', 
+                image: null, 
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 17 22 22 12"/></svg>`, 
+                background: 'var(--gradient-nature)',
+                images: [
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 17 22 22 12"/></svg>` },
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>` },
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M22 4L12 14.01l-3-3"/></svg>` }
+                ]
+            },
+            { 
+                id: 3, 
+                title: 'Kelas Literasi Alam Luar Ruang', 
+                category: 'Edukasi', 
+                date: '2026-04-18', 
+                description: 'Kelas interaktif pengenalan keanekaragaman hayati dan kelestarian sungai setempat untuk anak-anak sekolah dasar.', 
+                image: null, 
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`, 
+                background: 'var(--gradient-soft-green)',
+                images: [
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>` },
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>` },
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>` }
+                ]
+            },
+            { 
+                id: 4, 
+                title: 'Uji Coba Cetak Eco Keychain', 
+                category: 'Produk', 
+                date: '2026-05-02', 
+                description: 'Uji coba pencetakan gantungan kunci sirkular premium dari daur ulang cacahan tutup botol HDPE oleh ibu-ibu PKK.', 
+                image: null, 
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`, 
+                background: 'var(--gradient-nature)',
+                images: [
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>` },
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>` },
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>` }
+                ]
+            },
+            { 
+                id: 5, 
+                title: 'Rembug Warga dan Pemuda Desa', 
+                category: 'Kolaborasi', 
+                date: '2026-05-22', 
+                description: 'Pertemuan koordinasi pemuda karang taruna dan perangkat desa untuk penyusunan peta jalan kemandirian ekologi desa wisata.', 
+                image: null, 
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`, 
+                background: 'var(--gradient-soft-green)',
+                images: [
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
+                    { background: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>` },
+                    { background: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>` }
+                ]
+            }
+        ];
+
+        // Dynamic variables holding data state
+        let dbGallery = [];
+        let dbStats = [];
+        let dbRoadmap = [];
+        let dbTeam = [];
+        let dbNews = [];
+        let activeGalleryCategory = 'Semua';
+        
+        // Base64 storage holding for active modal uploads
+        let activeGalleryImagesBase64 = [null, null, null];
+        let activeTeamImageBase64 = null;
+        let activeNewsImageBase64 = null;
+
+        // Helper for safe localStorage parsing
+        function safeParseLocalStorage(key, defaultValue) {
+            try {
+                const val = localStorage.getItem(key);
+                if (!val || val === 'undefined') return defaultValue;
+                return JSON.parse(val);
+            } catch (e) {
+                console.warn(`Error parsing localStorage key "${key}":`, e);
+                return defaultValue;
+            }
+        }
+
+        // Helper to resolve API url when opened from local files or other local servers (e.g. Live Server)
+        function getApiUrl(path) {
+            const isLocalFile = window.location.protocol === 'file:';
+            const isOtherLocalPort = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '3000';
+            if (isLocalFile || isOtherLocalPort) {
+                return `http://localhost:3000${path}`;
+            }
+            return path;
+        }
+        
+        // Auto Data Initialization
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializeDatabaseFromServer();
+            renderDashboardStats();
+            renderGalleryTable();
+            renderStatsEditor();
+            renderRoadmapEditor();
+            renderTeamTable();
+            renderNewsTable();
+            addActivityLog("Sistem admin diinisialisasi sukses.");
+            addActivityLog("Selamat datang di Panel Admin TRISULA.");
+        });
+
+        async function initializeDatabaseFromServer() {
+            try {
+                const response = await fetch(getApiUrl('/api/data'));
+                if (!response.ok) throw new Error('Server returned error status');
+                const data = await response.json();
+                
+                dbGallery = data.gallery || [];
+                dbStats = data.stats || [];
+                dbRoadmap = data.roadmap || [];
+                dbTeam = data.team || [];
+                dbNews = data.news || [];
+            } catch (e) {
+                console.warn('Error fetching data from server, falling back to localStorage:', e);
+                
+                // Fallback to localStorage safely
+                dbGallery = safeParseLocalStorage('trisula_gallery', defaultGallery);
+                dbStats = safeParseLocalStorage('trisula_stats', [
+                    { value: '20+', label: 'Keluarga Terpemberdaya', desc: 'Mendapat pelatihan pemilahan sampah & daur ulang bernilai tinggi' },
+                    { value: '50+', label: 'Batako Terproduksi', desc: 'Mengamankan puluhan kilogram sampah residu dari lingkungan' },
+                    { value: '30+', label: 'Eco Keychain', desc: 'Cinderamata daur ulang pertama yang siap dipasarkan ke wisatawan' },
+                    { value: '15+', label: 'Siswa Duta Ekologi', desc: 'Kader muda yang dilatih memimpin kampanye peduli alam di sekolah' }
+                ]);
+                dbRoadmap = safeParseLocalStorage('trisula_roadmap', [
+                    { phase: 'Fase 1 — Inisiasi', year: '2026', color: '#12A8EC', desc: 'Fokus pada sosialisasi pemilahan sampah tingkat RT, pendirian Saung Literasi Ekologi, dan pelatihan teknis ecobrick serta daur ulang tutup botol menjadi Eco Keychain.', tasks: ['Pendirian Saung Literasi', 'Pelatihan 20 Ibu PKK', 'Uji Kelayakan Batako'] },
+                    { phase: 'Fase 2 — Ekspansi', year: '2027', color: '#007C3E', desc: 'Integrasi produk sirkular dengan jaringan pariwisata Bogor, pengadaan mesin pencacah plastik mandiri berskala RW, serta penyusunan kurikulum muatan lokal sekolah dasar.', tasks: ['Mesin Pencacah Desa', 'Mitra Cinderamata Wisata', 'Kurikulum Ekologi SD'] },
+                    { phase: 'Fase 3 — Mandiri', year: '2028', color: '#8BC61F', desc: 'Penyerahan tata kelola penuh TRISULA Hub kepada BUMDes Cibadak, pembentukan Koperasi Hijau, dan deklarasi Desa Cibadak sebagai Desa Wisata Edukasi Ekologi Mandiri.', tasks: ['Pengelolaan BUMDes', 'Koperasi Sampah Hijau', 'Sertifikasi Green Village'] }
+                ]);
+                dbTeam = safeParseLocalStorage('trisula_team', [
+                    { id: 1, name: 'Fikri Ardiansyah', role: 'Ketua Pelaksana', socialType: 'LinkedIn', socialUrl: '#', image: null },
+                    { id: 2, name: 'Siti Rahma', role: 'PJ Residu & Batako', socialType: 'Instagram', socialUrl: '#', image: null },
+                    { id: 3, name: 'Budi Prakoso', role: 'PJ Inovasi Sirkular', socialType: 'LinkedIn', socialUrl: '#', image: null },
+                    { id: 4, name: 'Dewi Lestari', role: 'PJ Literasi Alam', socialType: 'Instagram', socialUrl: '#', image: null },
+                    { id: 5, name: 'Ahmad Yusuf', role: 'Hubungan Masyarakat', socialType: 'LinkedIn', socialUrl: '#', image: null }
+                ]);
+                dbNews = safeParseLocalStorage('trisula_news', defaultNews);
+            }
+        }
+
+        async function persistDataToServer(key, data) {
+            // Always save to localStorage as a fallback
+            localStorage.setItem(`trisula_${key}`, JSON.stringify(data));
+            
+            const token = localStorage.getItem('trisula_admin_token') || '';
+            try {
+                const response = await fetch(getApiUrl('/api/save'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ key, data })
+                });
+                
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    console.warn(result.message || 'Gagal menyimpan data ke server. Perubahan disimpan secara lokal.');
+                }
+            } catch (error) {
+                console.warn('Error saving data to server. Perubahan disimpan secara lokal:', error);
+            }
+        }
+
+        // --- 2. LAYOUT & TAB SYSTEM SWITCHER ---
+        function switchTab(tabId, el) {
+            // Hide all tab panels
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Remove active class from menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Activate selected tab & menu item
+            document.getElementById(`panel-${tabId}`).classList.add('active');
+            el.classList.add('active');
+            
+            // Update title header
+            const titles = {
+                'dashboard': 'Dasbor Utama',
+                'gallery': 'Manajemen Galeri Dokumentasi',
+                'stats': 'Manajemen Statistik Dampak',
+                'roadmap': 'Manajemen Perjalanan Roadmap',
+                'team': 'Manajemen Tim Penggerak',
+                'news': 'Manajemen Berita & Liputan'
+            };
+            document.getElementById('workspace-header-title').textContent = titles[tabId];
+            
+            // Refresh counts/data
+            renderDashboardStats();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('trisula_admin_logged_in');
+            localStorage.removeItem('trisula_admin_token');
+            localStorage.removeItem('trisula_admin_username');
+            showToast('Anda berhasil keluar dari sistem.', 'success');
+            setTimeout(() => {
+                window.location.href = 'admin-login.html';
+            }, 800);
+        }
+
+        // --- 3. HELPER FUNCTIONS: COMPRESSION, TOASTS, LOGS ---
+        
+        // Canvas compression for small web sized JPEGs (critical for localStorage limits)
+        function compressAndProcessFile(file, isGallery) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    const max_size = 360; // perfect size for card thumbnails
+                    if (width > height) {
+                        if (width > max_size) {
+                            height *= max_size / width;
+                            width = max_size;
+                        }
+                    } else {
+                        if (height > max_size) {
+                            width *= max_size / height;
+                            height = max_size;
+                        }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7); // highly optimized
+                    
+                    if (isGallery) {
+                        // Keep legacy fallback for isGallery just in case
+                        activeGalleryImagesBase64[0] = compressedBase64;
+                    } else {
+                        activeTeamImageBase64 = compressedBase64;
+                        document.getElementById('team-upload-zone').style.display = 'none';
+                        const preview = document.getElementById('team-preview-container');
+                        preview.style.display = 'flex';
+                        document.getElementById('team-preview-img').src = compressedBase64;
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Multiple slot canvas compression helper for gallery
+        function compressAndProcessGallerySlotFile(file, slotIndex) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    const max_size = 360; // perfect size for slideshow cards
+                    if (width > height) {
+                        if (width > max_size) {
+                            height *= max_size / width;
+                            width = max_size;
+                        }
+                    } else {
+                        if (height > max_size) {
+                            width *= max_size / height;
+                            height = max_size;
+                        }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65); // lightweight JPEG
+                    
+                    activeGalleryImagesBase64[slotIndex] = compressedBase64;
+                    document.getElementById(`gallery-upload-zone-${slotIndex + 1}`).style.display = 'none';
+                    const preview = document.getElementById(`gallery-preview-container-${slotIndex + 1}`);
+                    preview.style.display = 'flex';
+                    document.getElementById(`gallery-preview-img-${slotIndex + 1}`).src = compressedBase64;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function processGallerySlotImage(input, slotIndex) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 1024 * 1024) {
+                    showToast('Ukuran foto terlalu besar! Maksimal 1MB.', 'error');
+                    input.value = '';
+                    return;
+                }
+                compressAndProcessGallerySlotFile(file, slotIndex);
+            }
+        }
+
+        function removeGallerySlotImage(slotIndex) {
+            activeGalleryImagesBase64[slotIndex] = null;
+            const fileInput = document.getElementById(`gallery-image-file-${slotIndex + 1}`);
+            if (fileInput) fileInput.value = '';
+            
+            const previewContainer = document.getElementById(`gallery-preview-container-${slotIndex + 1}`);
+            if (previewContainer) previewContainer.style.display = 'none';
+            
+            const uploadZone = document.getElementById(`gallery-upload-zone-${slotIndex + 1}`);
+            if (uploadZone) uploadZone.style.display = 'flex';
+        }
+
+        // Show elegant toasts
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast-notification ${type}`;
+            
+            const iconSvg = type === 'success' 
+                ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+            
+            toast.innerHTML = `
+                ${iconSvg}
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Remove after 3 seconds with slide out animation
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Activity log systems
+        function addActivityLog(text) {
+            const logsContainer = document.getElementById('activity-logs');
+            const timeString = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            const logItem = document.createElement('div');
+            logItem.className = 'log-item';
+            logItem.innerHTML = `
+                <span class="log-text">${text}</span>
+                <span class="log-time">${timeString}</span>
+            `;
+            
+            logsContainer.insertBefore(logItem, logsContainer.firstChild);
+        }
+
+        // --- 4. RENDERERS & MOCK ENGINE CONTROLLERS ---
+
+        // 4.1 Dashboard Overview Renderer
+        function renderDashboardStats() {
+            document.getElementById('dash-gallery-count').textContent = dbGallery.length;
+            document.getElementById('dash-stats-count').textContent = dbStats.length;
+            document.getElementById('dash-roadmap-count').textContent = dbRoadmap.length;
+            document.getElementById('dash-team-count').textContent = dbTeam.length;
+            document.getElementById('dash-news-count').textContent = dbNews.length;
+        }
+
+        // 4.2 Gallery CRUD Renderer and Form Handlers
+        function renderGalleryTable() {
+            const tbody = document.getElementById('gallery-table-body');
+            tbody.innerHTML = '';
+            
+            const searchQuery = document.getElementById('gallery-search').value.toLowerCase().trim();
+            
+            // Filter by active category & search query
+            const filteredItems = dbGallery.filter(item => {
+                const matchesCategory = activeGalleryCategory === 'Semua' || item.category === activeGalleryCategory;
+                const matchesSearch = item.title.toLowerCase().includes(searchQuery) || item.description.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+            
+            if (filteredItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 40px; color: var(--color-slate-gray); font-weight:600;">
+                            Tidak ada dokumentasi kegiatan ditemukan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredItems.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                // Set Preview cell
+                let imgPreviewHtml = '';
+                if (item.image) {
+                    imgPreviewHtml = `<img src="${item.image}" class="table-img-preview" alt="Pratinjau">`;
+                } else {
+                    const bgStyle = item.background ? `background: ${item.background}; color: white;` : '';
+                    imgPreviewHtml = `
+                        <div class="table-img-preview" style="${bgStyle}">
+                            ${item.svg || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle></svg>'}
+                        </div>
+                    `;
+                }
+                
+                tr.innerHTML = `
+                    <td>${imgPreviewHtml}</td>
+                    <td style="font-weight: 700; color: var(--color-midnight-charcoal);">${item.title}</td>
+                    <td><span class="badge-cat cat-${item.category.toLowerCase()}">${item.category}</span></td>
+                    <td style="white-space: nowrap;">${item.date ? formatDate(item.date) : '-'}</td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.description}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-action edit" onclick="openEditGalleryModal(${item.id})" title="Edit Kegiatan">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button class="btn-action delete" onclick="deleteGalleryItem(${item.id})" title="Hapus Kegiatan">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterGallery(category, el) {
+            document.querySelectorAll('#gallery-filters .filter-pill').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            el.classList.add('active');
+            activeGalleryCategory = category;
+            renderGalleryTable();
+        }
+
+        // Processing Upload Images inside modal
+        function processGalleryImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 1024 * 1024) {
+                    showToast('Ukuran file terlalu besar! Maksimal 1MB.', 'error');
+                    input.value = '';
+                    return;
+                }
+                compressAndProcessFile(file, true);
+            }
+        }
+
+        function removeGalleryImage() {
+            activeGalleryImageBase64 = null;
+            document.getElementById('gallery-image-file').value = '';
+            document.getElementById('gallery-preview-container').style.display = 'none';
+            document.getElementById('gallery-upload-zone').style.display = 'flex';
+        }
+
+        function openAddGalleryModal() {
+            // Reset form inputs
+            document.getElementById('gallery-form').reset();
+            document.getElementById('gallery-edit-id').value = '';
+            document.getElementById('gallery-modal-title').textContent = 'Tambah Kegiatan Dokumentasi';
+            
+            // Reset all 3 slot uploads
+            for (let i = 0; i < 3; i++) {
+                removeGallerySlotImage(i);
+            }
+            openModal('modal-gallery');
+        }
+
+        function openEditGalleryModal(id) {
+            const item = dbGallery.find(g => g.id === id);
+            if (!item) return;
+            
+            document.getElementById('gallery-edit-id').value = item.id;
+            document.getElementById('gallery-title').value = item.title;
+            document.getElementById('gallery-category').value = item.category;
+            document.getElementById('gallery-date').value = item.date || '';
+            document.getElementById('gallery-desc').value = item.description || '';
+            
+            document.getElementById('gallery-modal-title').textContent = 'Edit Kegiatan Dokumentasi';
+            
+            // Reset all slots first
+            for (let i = 0; i < 3; i++) {
+                removeGallerySlotImage(i);
+            }
+            
+            // Populate slots from saved images array or fallback single image
+            // Robust fallback if default item lacks images array in localStorage
+            let imagesList = item.images;
+            if (item.id <= 5 && (!imagesList || imagesList.length === 0)) {
+                const defaultItem = defaultGallery.find(g => g.id === item.id);
+                if (defaultItem) {
+                    imagesList = defaultItem.images;
+                }
+            }
+            if (!imagesList) {
+                imagesList = item.image ? [item.image] : [];
+            }
+            
+            imagesList.forEach((imgBase64, index) => {
+                if (imgBase64 && index < 3) {
+                    if (typeof imgBase64 === 'object' && imgBase64 !== null) {
+                        // Dynamic preview block for default ecological gradient + SVG icons
+                        activeGalleryImagesBase64[index] = imgBase64;
+                        document.getElementById(`gallery-upload-zone-${index + 1}`).style.display = 'none';
+                        const previewCont = document.getElementById(`gallery-preview-container-${index + 1}`);
+                        previewCont.style.display = 'flex';
+                        
+                        const previewImg = document.getElementById(`gallery-preview-img-${index + 1}`);
+                        previewImg.src = `data:image/svg+xml;utf8,${encodeURIComponent(imgBase64.svg)}`;
+                        previewImg.style.background = imgBase64.background || 'var(--gradient-soft-green)';
+                        previewImg.style.padding = '8px';
+                    } else {
+                        // Standard base64 user-uploaded pictures
+                        activeGalleryImagesBase64[index] = imgBase64;
+                        document.getElementById(`gallery-upload-zone-${index + 1}`).style.display = 'none';
+                        const previewCont = document.getElementById(`gallery-preview-container-${index + 1}`);
+                        previewCont.style.display = 'flex';
+                        
+                        const previewImg = document.getElementById(`gallery-preview-img-${index + 1}`);
+                        previewImg.src = imgBase64;
+                        previewImg.style.background = 'none';
+                        previewImg.style.padding = '0';
+                    }
+                }
+            });
+            
+            openModal('modal-gallery');
+        }
+
+        async function handleGallerySubmit(event) {
+            event.preventDefault();
+            
+            const editId = document.getElementById('gallery-edit-id').value;
+            const title = document.getElementById('gallery-title').value.trim();
+            const category = document.getElementById('gallery-category').value;
+            const date = document.getElementById('gallery-date').value;
+            const description = document.getElementById('gallery-desc').value.trim();
+            
+            if (!title) {
+                showToast('Judul wajib diisi!', 'error');
+                return;
+            }
+
+            // Filter out empty slots to save in clean array
+            const nonNullImages = activeGalleryImagesBase64.filter(img => img !== null);
+            const primaryImage = nonNullImages.length > 0 ? nonNullImages[0] : null;
+
+            if (editId) {
+                // EDIT OPERATION
+                const index = dbGallery.findIndex(g => g.id === parseInt(editId));
+                if (index !== -1) {
+                    const originalItem = dbGallery[index];
+                    
+                    // Maintain standard vector SVGs if no custom base64 image uploads exist
+                    const activeImage = primaryImage || originalItem.image;
+                    let svgIcon = originalItem.svg;
+                    let bgGradient = originalItem.background;
+                    
+                    if (activeImage) {
+                        svgIcon = null;
+                        bgGradient = null;
+                    }
+                    
+                    dbGallery[index] = {
+                        id: parseInt(editId),
+                        title,
+                        category,
+                        date,
+                        description,
+                        image: activeImage,
+                        images: nonNullImages.length > 0 ? nonNullImages : originalItem.images,
+                        svg: svgIcon,
+                        background: bgGradient
+                    };
+                    addActivityLog(`Mengedit kegiatan: "${title}"`);
+                    showToast('Kegiatan sukses diperbarui.', 'success');
+                }
+            } else {
+                // ADD NEW OPERATION
+                const newId = dbGallery.length > 0 ? Math.max(...dbGallery.map(g => g.id)) + 1 : 1;
+                
+                // Assign beautiful vector illustration defaults if no custom upload is set
+                let svgIcon = null;
+                let bgGradient = null;
+                
+                if (!primaryImage) {
+                    const vectors = {
+                        'Aktivitas': { bg: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>` },
+                        'Workshop': { bg: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 17 22 22 12"/></svg>` },
+                        'Edukasi': { bg: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>` },
+                        'Produk': { bg: 'var(--gradient-nature)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>` },
+                        'Kolaborasi': { bg: 'var(--gradient-soft-green)', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` }
+                    };
+                    svgIcon = vectors[category].svg;
+                    bgGradient = vectors[category].bg;
+                }
+
+                dbGallery.push({
+                    id: newId,
+                    title,
+                    category,
+                    date,
+                    description,
+                    image: primaryImage,
+                    images: nonNullImages,
+                    svg: svgIcon,
+                    background: bgGradient
+                });
+                addActivityLog(`Menambahkan kegiatan baru: "${title}"`);
+                showToast('Kegiatan sukses ditambahkan.', 'success');
+            }
+            
+            // Persist db
+            await persistDataToServer('gallery', dbGallery);
+            closeModal('modal-gallery');
+            renderGalleryTable();
+            renderDashboardStats();
+        }
+
+        async function deleteGalleryItem(id) {
+            const item = dbGallery.find(g => g.id === id);
+            if (!item) return;
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus dokumentasi kegiatan "${item.title}"?`)) {
+                dbGallery = dbGallery.filter(g => g.id !== id);
+                await persistDataToServer('gallery', dbGallery);
+                addActivityLog(`Menghapus kegiatan: "${item.title}"`);
+                showToast('Kegiatan berhasil dihapus.', 'success');
+                renderGalleryTable();
+                renderDashboardStats();
+            }
+        }
+
+        // 4.3 Stats Editor Renderer & Handlers
+        function renderStatsEditor() {
+            const grid = document.getElementById('stats-editor-grid');
+            grid.innerHTML = '';
+            
+            dbStats.forEach((stat, index) => {
+                const box = document.createElement('div');
+                box.className = 'editor-box';
+                box.innerHTML = `
+                    <div class="editor-box-header">
+                        <h4>Metrik Statistik ${index + 1}</h4>
+                        <span class="badge-step">Metrik #${index + 1}</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-control-block">
+                            <label>Angka Pencapaian *</label>
+                            <input type="text" class="form-input stat-val-input" value="${stat.value}" placeholder="Contoh: 50+" required>
+                        </div>
+                        <div class="form-control-block">
+                            <label>Label Target *</label>
+                            <input type="text" class="form-input stat-lbl-input" value="${stat.label}" placeholder="Contoh: Batako Terproduksi" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-control-block">
+                        <label>Deskripsi Tambahan</label>
+                        <input type="text" class="form-input stat-desc-input" value="${stat.desc}" placeholder="Keterangan singkat metrik...">
+                    </div>
+                `;
+                grid.appendChild(box);
+            });
+        }
+
+        async function saveStatsEditor() {
+            const vals = document.querySelectorAll('.stat-val-input');
+            const lbls = document.querySelectorAll('.stat-lbl-input');
+            const descs = document.querySelectorAll('.stat-desc-input');
+            
+            let isValid = true;
+            const tempStats = [];
+            
+            for (let i = 0; i < dbStats.length; i++) {
+                const val = vals[i].value.trim();
+                const lbl = lbls[i].value.trim();
+                const desc = descs[i].value.trim();
+                
+                if (!val || !lbl) {
+                    isValid = false;
+                    break;
+                }
+                
+                tempStats.push({ value: val, label: lbl, desc });
+            }
+            
+            if (!isValid) {
+                showToast('Nilai angka dan label target wajib diisi semua!', 'error');
+                return;
+            }
+            
+            dbStats = tempStats;
+            await persistDataToServer('stats', dbStats);
+            addActivityLog("Memperbarui pengaturan metrik Statistik Dampak.");
+            showToast('Seluruh statistik dampak berhasil disimpan.', 'success');
+            renderDashboardStats();
+        }
+
+        // 4.4 Roadmap Editor Renderer & Handlers
+        function renderRoadmapEditor() {
+            const grid = document.getElementById('roadmap-editor-grid');
+            grid.innerHTML = '';
+            
+            dbRoadmap.forEach((phase, index) => {
+                const box = document.createElement('div');
+                box.className = 'editor-box';
+                box.style.borderLeft = `5px solid ${phase.color || 'var(--color-border-gray)'}`;
+                
+                let tasksInputsHtml = '';
+                if (phase.tasks && phase.tasks.length > 0) {
+                    tasksInputsHtml = phase.tasks.map((task, tIndex) => `
+                        <div class="roadmap-task-edit-row">
+                            <input type="text" class="form-input roadmap-task-item-input-${index}" value="${task}" placeholder="Masukkan poin tugas..." style="padding: 8px 12px;">
+                            <button type="button" class="btn-remove-img" style="color:#DC2626; font-size:16px; font-weight:800; cursor:pointer;" onclick="this.parentElement.remove()" title="Hapus Tugas">×</button>
+                        </div>
+                    `).join('');
+                }
+                
+                box.innerHTML = `
+                    <div class="editor-box-header">
+                        <h4>Roadmap ${phase.year} &mdash; ${phase.phase}</h4>
+                        <span class="badge-step" style="background-color: ${phase.color || 'var(--color-deep-forest)'}">Tahun ${phase.year}</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-control-block">
+                            <label>Nama Fase *</label>
+                            <input type="text" class="form-input roadmap-phase-input" value="${phase.phase}" placeholder="Contoh: Fase 1 — Inisiasi" required>
+                        </div>
+                        <div class="form-control-block">
+                            <label>Tahun Target *</label>
+                            <input type="text" class="form-input roadmap-year-input" value="${phase.year}" placeholder="Contoh: 2026" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-control-block">
+                            <label>Warna Aksen Penanda *</label>
+                            <select class="form-select roadmap-color-input">
+                                <option value="#12A8EC" ${phase.color === '#12A8EC' ? 'selected' : ''}>Biru Sungai (River Blue)</option>
+                                <option value="#007C3E" ${phase.color === '#007C3E' ? 'selected' : ''}>Hijau Hutan (Deep Forest)</option>
+                                <option value="#8BC61F" ${phase.color === '#8BC61F' ? 'selected' : ''}>Hijau Pertumbuhan (Growth Green)</option>
+                            </select>
+                        </div>
+                        <div class="form-control-block">
+                            <label>Deskripsi Narasi *</label>
+                            <textarea class="form-input roadmap-desc-input" placeholder="Masukkan narasi singkat rencana kerja..." required style="height: 44px; font-family: inherit; font-size: 13px;">${phase.desc}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-control-block" style="margin-top: 8px;">
+                        <label>Daftar Checklist Pekerjaan Utama</label>
+                        <div id="roadmap-tasks-container-${index}">
+                            ${tasksInputsHtml}
+                        </div>
+                        <button type="button" class="btn-add-task-row" onclick="addRoadmapTaskInputRow(${index})">
+                            + Tambah Pekerjaan Baru
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(box);
+            });
+        }
+
+        function addRoadmapTaskInputRow(index) {
+            const container = document.getElementById(`roadmap-tasks-container-${index}`);
+            const div = document.createElement('div');
+            div.className = 'roadmap-task-edit-row';
+            div.innerHTML = `
+                <input type="text" class="form-input roadmap-task-item-input-${index}" placeholder="Masukkan poin tugas..." style="padding: 8px 12px;">
+                <button type="button" class="btn-remove-img" style="color:#DC2626; font-size:16px; font-weight:800; cursor:pointer;" onclick="this.parentElement.remove()" title="Hapus Tugas">×</button>
+            `;
+            container.appendChild(div);
+            // Autofocus on newly created row
+            div.querySelector('input').focus();
+        }
+
+        async function saveRoadmapEditor() {
+            const phases = document.querySelectorAll('.roadmap-phase-input');
+            const years = document.querySelectorAll('.roadmap-year-input');
+            const colors = document.querySelectorAll('.roadmap-color-input');
+            const descs = document.querySelectorAll('.roadmap-desc-input');
+            
+            let isValid = true;
+            const tempRoadmap = [];
+            
+            for (let i = 0; i < dbRoadmap.length; i++) {
+                const phaseVal = phases[i].value.trim();
+                const yearVal = years[i].value.trim();
+                const colorVal = colors[i].value;
+                const descVal = descs[i].value.trim();
+                
+                // Get all tasks for this roadmap box index
+                const taskInputs = document.querySelectorAll(`.roadmap-task-item-input-${i}`);
+                const tasksList = [];
+                taskInputs.forEach(inp => {
+                    const taskText = inp.value.trim();
+                    if (taskText) {
+                        tasksList.push(taskText);
+                    }
+                });
+                
+                if (!phaseVal || !yearVal || !descVal) {
+                    isValid = false;
+                    break;
+                }
+                
+                tempRoadmap.push({
+                    phase: phaseVal,
+                    year: yearVal,
+                    color: colorVal,
+                    desc: descVal,
+                    tasks: tasksList
+                });
+            }
+            
+            if (!isValid) {
+                showToast('Kolom Nama Fase, Tahun, dan Narasi wajib diisi!', 'error');
+                return;
+            }
+            
+            dbRoadmap = tempRoadmap;
+            await persistDataToServer('roadmap', dbRoadmap);
+            addActivityLog("Memperbarui target fase pada Roadmap Program.");
+            showToast('Seluruh roadmap program berhasil disimpan.', 'success');
+            renderDashboardStats();
+            renderRoadmapEditor(); // redraw to sync border accent colors
+        }
+
+        // 4.5 Team Members CRUD Renderer and Form Handlers
+        function renderTeamTable() {
+            const tbody = document.getElementById('team-table-body');
+            tbody.innerHTML = '';
+            
+            if (dbTeam.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 40px; color: var(--color-slate-gray); font-weight:600;">
+                            Tidak ada anggota tim penggerak.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            dbTeam.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                // Avatar cell
+                let avatarHtml = '';
+                if (item.image) {
+                    avatarHtml = `<img src="${item.image}" class="table-img-preview" alt="Avatar" style="border-radius: 50%;">`;
+                } else {
+                    avatarHtml = `
+                        <div class="table-img-preview" style="border-radius: 50%; color: var(--color-deep-forest); background-color: var(--color-eco-mist);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                    `;
+                }
+                
+                tr.innerHTML = `
+                    <td>${avatarHtml}</td>
+                    <td style="font-weight: 700; color: var(--color-midnight-charcoal);">${item.name}</td>
+                    <td style="font-weight: 600; color: var(--color-deep-forest);">${item.role}</td>
+                    <td><span class="badge-cat cat-${item.socialType === 'Instagram' ? 'workshop' : 'aktivitas'}">${item.socialType || 'LinkedIn'}</span></td>
+                    <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.socialUrl || '#'}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-action edit" onclick="openEditTeamModal(${item.id})" title="Edit Profil">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button class="btn-action delete" onclick="deleteTeamItem(${item.id})" title="Hapus Profil">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function processTeamImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 1024 * 1024) {
+                    showToast('Ukuran avatar terlalu besar! Maksimal 1MB.', 'error');
+                    input.value = '';
+                    return;
+                }
+                compressAndProcessFile(file, false);
+            }
+        }
+
+        function removeTeamImage() {
+            activeTeamImageBase64 = null;
+            document.getElementById('team-image-file').value = '';
+            document.getElementById('team-preview-container').style.display = 'none';
+            document.getElementById('team-upload-zone').style.display = 'flex';
+        }
+
+        function openAddTeamModal() {
+            document.getElementById('team-form').reset();
+            document.getElementById('team-edit-id').value = '';
+            document.getElementById('team-modal-title').textContent = 'Tambah Penggerak Tim';
+            removeTeamImage();
+            openModal('modal-team');
+        }
+
+        function openEditTeamModal(id) {
+            const item = dbTeam.find(t => t.id === id);
+            if (!item) return;
+            
+            document.getElementById('team-edit-id').value = item.id;
+            document.getElementById('team-name').value = item.name;
+            document.getElementById('team-role').value = item.role;
+            document.getElementById('team-social-type').value = item.socialType || 'LinkedIn';
+            document.getElementById('team-social-url').value = item.socialUrl || '#';
+            
+            document.getElementById('team-modal-title').textContent = 'Edit Profil Penggerak';
+            
+            removeTeamImage();
+            
+            if (item.image) {
+                activeTeamImageBase64 = item.image;
+                document.getElementById('team-upload-zone').style.display = 'none';
+                document.getElementById('team-preview-container').style.display = 'flex';
+                document.getElementById('team-preview-img').src = item.image;
+            }
+            
+            openModal('modal-team');
+        }
+
+        async function handleTeamSubmit(event) {
+            event.preventDefault();
+            
+            const editId = document.getElementById('team-edit-id').value;
+            const name = document.getElementById('team-name').value.trim();
+            const role = document.getElementById('team-role').value.trim();
+            const socialType = document.getElementById('team-social-type').value;
+            const socialUrl = document.getElementById('team-social-url').value.trim() || '#';
+            
+            if (!name || !role) {
+                showToast('Nama dan Peran wajib diisi!', 'error');
+                return;
+            }
+ 
+            if (editId) {
+                // EDIT OPERATION
+                const index = dbTeam.findIndex(t => t.id === parseInt(editId));
+                if (index !== -1) {
+                    dbTeam[index] = {
+                        id: parseInt(editId),
+                        name,
+                        role,
+                        socialType,
+                        socialUrl,
+                        image: activeTeamImageBase64
+                    };
+                    addActivityLog(`Mengedit profil penggerak: "${name}"`);
+                    showToast('Profil penggerak sukses diperbarui.', 'success');
+                }
+            } else {
+                // ADD NEW OPERATION
+                const newId = dbTeam.length > 0 ? Math.max(...dbTeam.map(t => t.id)) + 1 : 1;
+                dbTeam.push({
+                    id: newId,
+                    name,
+                    role,
+                    socialType,
+                    socialUrl,
+                    image: activeTeamImageBase64
+                });
+                addActivityLog(`Menambahkan penggerak baru: "${name}"`);
+                showToast('Profil penggerak sukses ditambahkan.', 'success');
+            }
+            
+            await persistDataToServer('team', dbTeam);
+            closeModal('modal-team');
+            renderTeamTable();
+            renderDashboardStats();
+        }
+
+        async function deleteTeamItem(id) {
+            const item = dbTeam.find(t => t.id === id);
+            if (!item) return;
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus profil penggerak "${item.name}"?`)) {
+                dbTeam = dbTeam.filter(t => t.id !== id);
+                await persistDataToServer('team', dbTeam);
+                addActivityLog(`Menghapus penggerak: "${item.name}"`);
+                showToast('Profil penggerak berhasil dihapus.', 'success');
+                renderTeamTable();
+                renderDashboardStats();
+            }
+        }
+
+        // --- 5. UTILITY UI CONTROLLERS (MODALS, DATES) ---
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside card
+        window.onclick = function(event) {
+            const modalGallery = document.getElementById('modal-gallery');
+            const modalTeam = document.getElementById('modal-team');
+            const modalNews = document.getElementById('modal-news');
+            if (event.target === modalGallery) {
+                closeModal('modal-gallery');
+            }
+            if (event.target === modalTeam) {
+                closeModal('modal-team');
+            }
+            if (event.target === modalNews) {
+                closeModal('modal-news');
+            }
+        };
+
+        // --- 4.6 News CRUD Renderer and Form Handlers ---
+        function renderNewsTable() {
+            const tbody = document.getElementById('news-table-body');
+            tbody.innerHTML = '';
+            
+            const searchQuery = document.getElementById('news-search').value.toLowerCase().trim();
+            
+            const filteredItems = dbNews.filter(item => {
+                return item.title.toLowerCase().includes(searchQuery) || item.summary.toLowerCase().includes(searchQuery);
+            });
+            
+            if (filteredItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 40px; color: var(--color-slate-gray); font-weight:600;">
+                            Tidak ada artikel berita ditemukan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredItems.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                let imgPreviewHtml = '';
+                if (item.image) {
+                    imgPreviewHtml = `<img src="${item.image}" class="table-img-preview" alt="Sampul">`;
+                } else {
+                    imgPreviewHtml = `
+                        <div class="table-img-preview" style="background: var(--gradient-soft-green); color: white;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+                        </div>
+                    `;
+                }
+                
+                tr.innerHTML = `
+                    <td>${imgPreviewHtml}</td>
+                    <td style="font-weight: 700; color: var(--color-midnight-charcoal);">${item.title}</td>
+                    <td><span class="badge-cat cat-aktivitas">${item.category}</span></td>
+                    <td style="white-space: nowrap;">${item.date ? formatDate(item.date) : '-'}</td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.summary}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-action edit" onclick="openEditNewsModal(${item.id})" title="Edit Berita">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button class="btn-action delete" onclick="deleteNewsItem(${item.id})" title="Hapus Berita">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function processNewsImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 1024 * 1024) {
+                    showToast('Ukuran file terlalu besar! Maksimal 1MB.', 'error');
+                    input.value = '';
+                    return;
+                }
+                
+                // Canvas compression optimized for news cards (aspect ratio ~1.6)
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        const max_size = 400; // slightly larger for news detail cover
+                        if (width > height) {
+                            if (width > max_size) {
+                                height *= max_size / width;
+                                width = max_size;
+                            }
+                        } else {
+                            if (height > max_size) {
+                                width *= max_size / height;
+                                height = max_size;
+                            }
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6); // 60% quality is very lightweight
+                        
+                        activeNewsImageBase64 = compressedBase64;
+                        document.getElementById('news-upload-zone').style.display = 'none';
+                        const preview = document.getElementById('news-preview-container');
+                        preview.style.display = 'flex';
+                        document.getElementById('news-preview-img').src = compressedBase64;
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeNewsImage() {
+            activeNewsImageBase64 = null;
+            document.getElementById('news-image-file').value = '';
+            document.getElementById('news-preview-container').style.display = 'none';
+            document.getElementById('news-upload-zone').style.display = 'flex';
+        }
+
+        function openAddNewsModal() {
+            document.getElementById('news-form').reset();
+            document.getElementById('news-edit-id').value = '';
+            document.getElementById('news-modal-title-admin').textContent = 'Tulis Berita Baru';
+            removeNewsImage();
+            openModal('modal-news');
+        }
+
+        function openEditNewsModal(id) {
+            const item = dbNews.find(n => n.id === id);
+            if (!item) return;
+            
+            document.getElementById('news-edit-id').value = item.id;
+            document.getElementById('news-title').value = item.title;
+            document.getElementById('news-category').value = item.category;
+            document.getElementById('news-date').value = item.date || '';
+            document.getElementById('news-summary').value = item.summary || '';
+            document.getElementById('news-content').value = item.content || '';
+            
+            document.getElementById('news-modal-title-admin').textContent = 'Edit Artikel Berita';
+            
+            removeNewsImage();
+            
+            if (item.image) {
+                activeNewsImageBase64 = item.image;
+                document.getElementById('news-upload-zone').style.display = 'none';
+                document.getElementById('news-preview-container').style.display = 'flex';
+                document.getElementById('news-preview-img').src = item.image;
+            }
+            
+            openModal('modal-news');
+        }
+
+        async function handleNewsSubmit(event) {
+            event.preventDefault();
+            
+            const editId = document.getElementById('news-edit-id').value;
+            const title = document.getElementById('news-title').value.trim();
+            const category = document.getElementById('news-category').value.trim();
+            const date = document.getElementById('news-date').value;
+            const summary = document.getElementById('news-summary').value.trim();
+            const content = document.getElementById('news-content').value.trim();
+            
+            if (!title || !category || !date || !summary || !content) {
+                showToast('Semua kolom bertanda bintang wajib diisi!', 'error');
+                return;
+            }
+ 
+            if (editId) {
+                // EDIT OPERATION
+                const index = dbNews.findIndex(n => n.id === parseInt(editId));
+                if (index !== -1) {
+                    dbNews[index] = {
+                        id: parseInt(editId),
+                        title,
+                        category,
+                        date,
+                        summary,
+                        content,
+                        image: activeNewsImageBase64
+                    };
+                    addActivityLog(`Mengedit berita: "${title}"`);
+                    showToast('Artikel berita sukses diperbarui.', 'success');
+                }
+            } else {
+                // ADD NEW OPERATION
+                const newId = dbNews.length > 0 ? Math.max(...dbNews.map(n => n.id)) + 1 : 1;
+                dbNews.push({
+                    id: newId,
+                    title,
+                    category,
+                    date,
+                    summary,
+                    content,
+                    image: activeNewsImageBase64
+                });
+                addActivityLog(`Menerbitkan berita baru: "${title}"`);
+                showToast('Artikel berita sukses diterbitkan.', 'success');
+            }
+            
+            await persistDataToServer('news', dbNews);
+            closeModal('modal-news');
+            renderNewsTable();
+            renderDashboardStats();
+        }
+
+        async function deleteNewsItem(id) {
+            const item = dbNews.find(n => n.id === id);
+            if (!item) return;
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus artikel berita "${item.title}"?`)) {
+                dbNews = dbNews.filter(n => n.id !== id);
+                await persistDataToServer('news', dbNews);
+                addActivityLog(`Menghapus berita: "${item.title}"`);
+                showToast('Artikel berita berhasil dihapus.', 'success');
+                renderNewsTable();
+                renderDashboardStats();
+            }
+        }
+
+        // Format Date to indonesian readable format
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+    </script>
+</body>
+</html>
